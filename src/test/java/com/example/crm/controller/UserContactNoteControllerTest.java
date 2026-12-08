@@ -11,6 +11,7 @@ import com.example.crm.model.user.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -28,6 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@WithMockUser(roles = "ADMIN")
 class UserContactNoteControllerTest extends MockRepositoriesTest {
 
     @Autowired
@@ -59,7 +61,8 @@ class UserContactNoteControllerTest extends MockRepositoriesTest {
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"login\":\"admin\",\"fullName\":\"Admin\",\"role\":\"ADMIN\"}"))
+                        .content("{\"login\":\"admin\",\"fullName\":\"Admin\",\"role\":\"ADMIN\","
+                                + "\"password\":\"Test-password-123\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("ADMIN"));
     }

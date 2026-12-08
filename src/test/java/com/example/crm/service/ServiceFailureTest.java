@@ -53,7 +53,7 @@ class ServiceFailureTest extends MockRepositoriesTest {
     void failedUserUpdateDoesNotMutateExistingUser() {
         ManagerUser existing = new ManagerUser("old-login", "Old Name");
         existing.setId(1L);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findForUpdate(1L)).thenReturn(Optional.of(existing));
         UserRequest request = new UserRequest();
         request.setLogin("new-login");
         request.setFullName("New Name");

@@ -60,6 +60,7 @@ class TaskNoteUserServiceTest extends MockRepositoriesTest {
         request.setLogin("login");
         request.setFullName("Full Name");
         request.setRole(role);
+        request.setPassword("Test-password-123");
         request.setClientId(clientId);
         return request;
     }
@@ -188,14 +189,14 @@ class TaskNoteUserServiceTest extends MockRepositoriesTest {
 
     @Test
     void roleCannotBeChanged() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new ManagerUser("m", "M")));
+        when(userRepository.findForUpdate(1L)).thenReturn(Optional.of(new ManagerUser("m", "M")));
 
         assertThrows(BusinessRuleViolationException.class, () -> userService.update(1L, userRequest(UserRole.ADMIN, null)));
     }
 
     @Test
     void updateUserChangesName() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new ManagerUser("m", "M")));
+        when(userRepository.findForUpdate(1L)).thenReturn(Optional.of(new ManagerUser("m", "M")));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         User result = userService.update(1L, userRequest(UserRole.MANAGER, null));

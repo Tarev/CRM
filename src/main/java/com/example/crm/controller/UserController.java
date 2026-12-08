@@ -1,7 +1,7 @@
 package com.example.crm.controller;
 
 import com.example.crm.dto.UserRequest;
-import com.example.crm.model.user.User;
+import com.example.crm.dto.UserResponse;
 import com.example.crm.model.user.UserRole;
 import com.example.crm.service.UserService;
 import jakarta.validation.Valid;
@@ -28,23 +28,23 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public List<User> getAll(@RequestParam(required = false) UserRole role) {
-        return userService.findByRole(role);
+    public List<UserResponse> getAll(@RequestParam(required = false) UserRole role) {
+        return userService.findByRole(role).stream().map(UserResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getById(id));
+    public ResponseEntity<UserResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(UserResponse.from(userService.getById(id)));
     }
 
     @PostMapping
-    public ResponseEntity<User> create(@Valid @RequestBody UserRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody UserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponse.from(userService.create(request)));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
-        return ResponseEntity.ok(userService.update(id, request));
+    public ResponseEntity<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
+        return ResponseEntity.ok(UserResponse.from(userService.update(id, request)));
     }
 
     @DeleteMapping("/{id}")

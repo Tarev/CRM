@@ -1,6 +1,7 @@
 package com.example.crm.model.user;
 
 import com.example.crm.model.BaseEntity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -30,6 +31,10 @@ public abstract class User extends BaseEntity {
 
     @Column(name = "full_name", nullable = false, length = 255)
     private String fullName;
+
+    @JsonIgnore
+    @Column(name = "password_hash", length = 60)
+    private String passwordHash;
 
     protected User(String login, String fullName) {
         this.login = login;

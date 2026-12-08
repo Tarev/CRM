@@ -4,11 +4,13 @@ import com.example.crm.dto.DealRequest;
 import com.example.crm.model.Deal;
 import com.example.crm.dto.ProcessResponse;
 import com.example.crm.model.DealStatus;
+import com.example.crm.security.CustomerAccess;
 import com.example.crm.service.DealService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -34,13 +36,20 @@ public class DealController {
     public List<Deal> getAll(@RequestParam(required = false) DealStatus status,
                              @RequestParam(required = false) Long clientId,
                              @RequestParam(required = false) BigDecimal minAmount,
-                             @RequestParam(required = false) BigDecimal maxAmount) {
-        return dealService.search(status, clientId, minAmount, maxAmount);
+                             @RequestParam(required = false) BigDecimal maxAmount,
+                             Authentication authentication) {
+        Long ownClientId = CustomerAccess.clientScope(authentication);
+        if (clientId != null) {
+            CustomerAccess.requireClient(ownClientId, clientId);
+        }
+        return dealService.search(status, ownClientId != null ? ownClientId : clientId, minAmount, maxAmount);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Deal> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(dealService.getById(id));
+    public ResponseEntity<Deal> getById(@PathVariable Long id, Authentication authentication) {
+        Long ownClientId = CustomerAccess.clientScope(authentication);
+        Deal deal = ownClientId == null ? dealService.getById(id) : dealService.getByIdForClient(id, ownClientId);
+        return ResponseEntity.ok(deal);
     }
 
     @PostMapping
