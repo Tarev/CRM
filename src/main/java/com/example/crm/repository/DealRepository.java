@@ -15,6 +15,7 @@ import java.util.Optional;
 public interface DealRepository extends JpaRepository<Deal, Long> {
 
     Optional<Deal> findByDealNumber(String value);
+    Optional<Deal> findByIdAndClientId(Long id, Long clientId);
 
     boolean existsByClientId(Long clientId);
 

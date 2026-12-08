@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.sql.SQLException;
@@ -45,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Контракт ошибок проверяется через реальный Spring MVC и сервисы, репозитории — Mockito. */
+@WithMockUser(roles = "ADMIN")
 class ErrorHandlingTest extends MockRepositoriesTest {
     @Autowired
     private MockMvc mvc;
@@ -205,7 +207,7 @@ class ErrorHandlingTest extends MockRepositoriesTest {
 
     @Test
     void roleChangeHasBusinessRuleMessage() throws Exception {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(new ManagerUser()));
+        when(userRepository.findForUpdate(1L)).thenReturn(Optional.of(new ManagerUser()));
         mvc.perform(put("/api/users/1").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"login\":\"a\",\"fullName\":\"A\",\"role\":\"ADMIN\"}"))
                 .andExpect(status().isBadRequest())

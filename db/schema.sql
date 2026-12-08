@@ -55,6 +55,7 @@ CREATE TABLE users (
     login     VARCHAR(50) NOT NULL UNIQUE,
     full_name VARCHAR(255) NOT NULL,
     role      VARCHAR(20) NOT NULL DEFAULT 'MANAGER' CHECK (role IN ('ADMIN', 'MANAGER', 'CUSTOMER')),
+    password_hash VARCHAR(60),
     client_id BIGINT UNIQUE REFERENCES clients (id) ON DELETE SET NULL,
     -- клиент может быть привязан только к пользователю с ролью CUSTOMER
     CHECK (client_id IS NULL OR role = 'CUSTOMER')

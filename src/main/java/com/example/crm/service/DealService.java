@@ -10,6 +10,7 @@ import com.example.crm.model.Product;
 import com.example.crm.processing.DealProcessor;
 import com.example.crm.repository.DealRepository;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -40,6 +41,11 @@ public class DealService extends AbstractService<Deal> {
                     "Минимальная сумма больше максимальной.", "Укажите minAmount не больше maxAmount.");
         }
         return dealRepository.search(status, clientId, minAmount, maxAmount);
+    }
+
+    public Deal getByIdForClient(Long id, Long clientId) {
+        return dealRepository.findByIdAndClientId(id, clientId)
+                .orElseThrow(() -> new AccessDeniedException("Сделка недоступна клиенту."));
     }
 
     /** Создает сделку. */

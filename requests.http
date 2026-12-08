@@ -3,176 +3,217 @@
 
 ### ---------- Компании
 GET {{host}}/api/companies
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/companies?city=Москва
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/companies
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"name": "Новая компания", "city": "Самара"}
 
 ###
 PUT {{host}}/api/companies/1
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"name": "Ромашка", "city": "Санкт-Петербург"}
 
 ###
 DELETE {{host}}/api/companies/3
+Authorization: Basic admin {{adminPassword}}
 
 ### ---------- Клиенты
 GET {{host}}/api/clients
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/clients?name=иван&type=COMPANY
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/clients/1
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/clients
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"email": "petr@mail.ru", "name": "Петр Орлов", "phone": "+7(912)345-67-89", "clientType": "INDIVIDUAL", "companyId": 1}
 
 ###
 PUT {{host}}/api/clients/3
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"email": "oleg@mail.ru", "name": "Олег Смирнов", "phone": "+7(900)333-33-33", "clientType": "INDIVIDUAL"}
 
 ###
 DELETE {{host}}/api/clients/4
+Authorization: Basic admin {{adminPassword}}
 
 ### ---------- Контакты
 GET {{host}}/api/contacts?companyId=1
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/contacts
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"email": "new.contact@romashka.ru", "fullName": "Сергей Ким", "position": "Менеджер", "companyId": 1}
 
 ### ---------- Продукты
 GET {{host}}/api/products?maxPrice=8000
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/products
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"article": "NEW-001", "name": "Внедрение", "price": 25000.00}
 
 ### ---------- Сделки
 GET {{host}}/api/deals
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/deals?status=NEW&minAmount=5000
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/deals
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"dealNumber": "D-2026-100", "title": "Новая сделка", "amount": 12000.50, "clientId": 1, "productId": 2}
 
 ###
 PATCH {{host}}/api/deals/2/status?status=WON
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/deals/total?status=WON
+Authorization: Basic admin {{adminPassword}}
 
 ### Многопоточная обработка новых сделок (потоки deal-worker-N видны в логе)
 POST {{host}}/api/deals/process-new
+Authorization: Basic admin {{adminPassword}}
 
 ### ---------- Задачи
 GET {{host}}/api/tasks?assigneeId=2
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/tasks?overdue=true
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/tasks
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"title": "Подготовить КП", "deadline": "2030-01-01", "assigneeId": 2, "dealId": 3}
 
 ###
 PATCH {{host}}/api/tasks/2/done
+Authorization: Basic admin {{adminPassword}}
 
 ### ---------- Заметки
 GET {{host}}/api/notes?dealId=1
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/notes
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"dealId": 1, "text": "Клиент согласен на условия"}
 
 ### ---------- Пользователи
 GET {{host}}/api/users
+Authorization: Basic admin {{adminPassword}}
 
 ###
 GET {{host}}/api/users?role=MANAGER
+Authorization: Basic admin {{adminPassword}}
 
 ###
 POST {{host}}/api/users
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
-{"login": "manager3", "fullName": "Менеджер Дмитрий", "role": "MANAGER"}
+{"login": "manager3", "fullName": "Менеджер Дмитрий", "role": "MANAGER", "password": "{{newAccountPassword}}"}
 
 ###
 POST {{host}}/api/users
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
-{"login": "anna", "fullName": "Анна Сидорова", "role": "CUSTOMER", "clientId": 2}
+{"login": "anna", "fullName": "Анна Сидорова", "role": "CUSTOMER", "clientId": 2, "password": "{{newAccountPassword}}"}
 
 ### ---------- ЛР3: демонстрация ошибок (каждый запрос запускается отдельно)
 
 ### 404 ENTITY_NOT_FOUND (если ID отсутствует)
 GET {{host}}/api/clients/999999999
+Authorization: Basic admin {{adminPassword}}
 
 ### 400 VALIDATION_ERROR: сообщения для email и name в fieldErrors
 POST {{host}}/api/clients
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"email": "wrong", "name": ""}
 
 ### 400 INVALID_REFERENCE: отсутствующая компания
 POST {{host}}/api/clients
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"email": "lab3.reference@example.com", "name": "Тест", "companyId": 999999999}
 
 ### 400 INVALID_PARAMETER: допустимые статусы указаны в suggestion
 GET {{host}}/api/deals?status=WRONG
+Authorization: Basic admin {{adminPassword}}
 
 ### 400 MISSING_PARAMETER: обязателен status
 GET {{host}}/api/deals/total
+Authorization: Basic admin {{adminPassword}}
 
 ### 400 INVALID_JSON: неверный тип суммы
 POST {{host}}/api/deals
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"dealNumber": "LAB3-ERROR", "title": "Тест", "amount": "abc", "clientId": 1, "productId": 1}
 
 ### 400 BUSINESS_RULE_VIOLATION: перевернутый диапазон
 GET {{host}}/api/deals?minAmount=1000&maxAmount=100
+Authorization: Basic admin {{adminPassword}}
 
 ### 400 BUSINESS_RULE_VIOLATION: ADMIN нельзя привязать к клиенту
 POST {{host}}/api/users
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"login": "lab3_admin", "fullName": "Тест", "role": "ADMIN", "clientId": 1}
 
 ### Подготовка к демонстрации 409: создать компанию один раз (201)
 POST {{host}}/api/companies
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"name": "Компания для проверки ЛР3", "city": "Москва"}
 
 ### 409 DUPLICATE_RESOURCE: повторить то же уникальное название
 POST {{host}}/api/companies
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"name": "Компания для проверки ЛР3", "city": "Казань"}
@@ -180,3 +221,41 @@ Content-Type: application/json
 ### 409 RESOURCE_IN_USE: только если у клиента 1 есть сделки (см. db/data.sql)
 # При отсутствии связанных сделок запрос действительно удалит клиента.
 DELETE {{host}}/api/clients/1
+Authorization: Basic admin {{adminPassword}}
+
+### ---------- ЛР4: сначала назначить пароль менеджеру из тестовых данных
+PUT {{host}}/api/users/2
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+
+{"login": "manager1", "fullName": "Менеджер Алексей", "role": "MANAGER", "password": "{{managerPassword}}"}
+
+### Назначить пароль клиенту
+PUT {{host}}/api/users/4
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+
+{"login": "ivan", "fullName": "Иван Петров", "role": "CUSTOMER", "clientId": 1, "password": "{{customerPassword}}"}
+
+### 401 AUTHENTICATION_REQUIRED
+DELETE {{host}}/api/deals/5
+
+### 403 ACCESS_DENIED
+DELETE {{host}}/api/deals/5
+Authorization: Basic manager1 {{managerPassword}}
+
+### 204 No Content: удаляет сделку 5 из тестовых данных
+DELETE {{host}}/api/deals/5
+Authorization: Basic admin {{adminPassword}}
+
+### 200 Только сделки текущего клиента
+GET {{host}}/api/deals
+Authorization: Basic ivan {{customerPassword}}
+
+### 200 Своя сделка
+GET {{host}}/api/deals/1
+Authorization: Basic ivan {{customerPassword}}
+
+### 403 Чужая сделка
+GET {{host}}/api/deals/2
+Authorization: Basic ivan {{customerPassword}}
